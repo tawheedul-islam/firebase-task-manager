@@ -497,17 +497,70 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   Future<void> _logout() async {
-    await _authService.signOut();
-
-    if (!mounted) return;
-
-    Navigator.pushAndRemoveUntil(
-      context,
-      MaterialPageRoute(
-        builder: (_) => const LoginScreen(),
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+        ),
+        title: const Row(
+          children: [
+            Icon(
+              Icons.logout,
+              color: primaryColor,
+            ),
+            SizedBox(width: 10),
+            Text('Logout?'),
+          ],
+        ),
+        content: const Text(
+          'Are you sure you want to log out of your account?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () {
+              Navigator.pop(dialogContext, false);
+            },
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              Navigator.pop(dialogContext, true);
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: primaryColor,
+              foregroundColor: Colors.white,
+            ),
+            child: const Text('Logout'),
+          ),
+        ],
       ),
-          (route) => false,
     );
+
+    // Cancel করলে logout হবে না
+    if (confirm != true) return;
+
+    try {
+      await _authService.signOut();
+
+      if (!mounted) return;
+
+      Navigator.pushAndRemoveUntil(
+        context,
+        MaterialPageRoute(
+          builder: (_) => const LoginScreen(),
+        ),
+        (route) => false,
+      );
+    } catch (e) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Logout failed: $e'),
+        ),
+      );
+    }
   }
 
   @override
@@ -628,10 +681,28 @@ class _DashboardScreenState extends State<DashboardScreen> {
               title: title,
               description: description,
               isCompleted: isCompleted,
+              priority: priority,
+              dueDate: dueDate,
+
               onToggle: (newStatus) async {
                 await _taskService.toggleTask(
                   taskId: document.id,
                   isCompleted: !newStatus,
+                );
+              },
+
+              onUpdate: ({
+                required String title,
+                required String description,
+                required String priority,
+                DateTime? dueDate,
+              }) async {
+                await _taskService.updateTask(
+                  taskId: document.id,
+                  title: title,
+                  description: description,
+                  priority: priority,
+                  dueDate: dueDate,
                 );
               },
             ),

@@ -172,12 +172,12 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const SizedBox(height: 20),
+                const SizedBox(height: 1),
 
                 const Text(
                   'Create a Task',
                   style: TextStyle(
-                    fontSize: 26,
+                    fontSize: 22,
                     fontWeight: FontWeight.bold,
                     color: Color(0xFF252545),
                   ),
@@ -193,7 +193,7 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
                   ),
                 ),
 
-                const SizedBox(height: 35),
+                const SizedBox(height: 30),
 
                 const Text(
                   'Task Title',
@@ -203,7 +203,7 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
                   ),
                 ),
 
-                const SizedBox(height: 10),
+                const SizedBox(height: 9),
 
                 TextFormField(
                   controller: _titleController,
@@ -242,7 +242,7 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
                   },
                 ),
 
-                const SizedBox(height: 25),
+                const SizedBox(height: 20),
 
                 const Text(
                   'Description',
@@ -252,12 +252,12 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
                   ),
                 ),
 
-                const SizedBox(height: 10),
+                const SizedBox(height: 9),
 
                 TextFormField(
                   controller: _descriptionController,
                   textCapitalization: TextCapitalization.sentences,
-                  maxLines: 6,
+                  maxLines: 5,
                   decoration: InputDecoration(
                     hintText: 'Write your task details...',
                     alignLabelWithHint: true,
@@ -283,7 +283,7 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
                   ),
                 ),
 
-                const SizedBox(height: 25),
+                const SizedBox(height: 20),
 
                 const Text(
                   'Task Priority',
@@ -293,7 +293,7 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
                   ),
                 ),
 
-                const SizedBox(height: 10),
+                const SizedBox(height: 8),
 
                 Container(
                   padding: const EdgeInsets.symmetric(
@@ -347,7 +347,7 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
                   ),
                 ),
 
-                const SizedBox(height: 25),
+                const SizedBox(height: 20),
 
                 const Text(
                   'Due Date & Reminder',
@@ -442,7 +442,7 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
                   ),
                 ),
 
-                const SizedBox(height: 35),
+                const SizedBox(height: 30),
 
                 SizedBox(
                   width: double.infinity,
