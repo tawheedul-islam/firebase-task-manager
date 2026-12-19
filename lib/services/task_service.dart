@@ -1,12 +1,15 @@
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
+
+import 'notification_service.dart';
 
 class TaskService {
-  final FirebaseFirestore _firestore =
-      FirebaseFirestore.instance;
-
+  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
   final FirebaseAuth _auth = FirebaseAuth.instance;
+  final NotificationService _notificationService =
+  NotificationService();
 
   String get _userId {
     final user = _auth.currentUser;
@@ -18,21 +21,37 @@ class TaskService {
     return user.uid;
   }
 
-  // CREATE: Add a new task
+  // Add Task
   Future<void> addTask({
     required String title,
     required String description,
+    DateTime? dueDate,
   }) async {
-    await _firestore.collection('tasks').add({
+    final docRef = await _firestore.collection('tasks').add({
       'title': title,
       'description': description,
       'isCompleted': false,
       'userId': _userId,
       'createdAt': FieldValue.serverTimestamp(),
+      'dueDate': dueDate != null
+          ? Timestamp.fromDate(dueDate)
+          : null,
     });
+
+    if (dueDate != null && dueDate.isAfter(DateTime.now())) {
+      try {
+        await _notificationService.scheduleTaskReminder(
+          taskId: docRef.id,
+          title: title,
+          reminderDateTime: dueDate,
+        );
+      } catch (e) {
+        debugPrint('Reminder scheduling failed: $e');
+      }
+    }
   }
 
-  // READ: Get current user's tasks
+  // Get Tasks
   Stream<QuerySnapshot<Map<String, dynamic>>> getTasks() {
     return _firestore
         .collection('tasks')
@@ -40,30 +59,78 @@ class TaskService {
         .snapshots();
   }
 
-  // UPDATE: Edit a task
+  // Update Task
   Future<void> updateTask({
     required String taskId,
     required String title,
     required String description,
+    DateTime? dueDate,
   }) async {
     await _firestore.collection('tasks').doc(taskId).update({
       'title': title,
       'description': description,
+      'dueDate': dueDate != null
+          ? Timestamp.fromDate(dueDate)
+          : null,
     });
+
+    await _notificationService.cancelTaskReminder(taskId);
+
+    if (dueDate != null && dueDate.isAfter(DateTime.now())) {
+      try {
+        await _notificationService.scheduleTaskReminder(
+          taskId: taskId,
+          title: title,
+          reminderDateTime: dueDate,
+        );
+      } catch (e) {
+        debugPrint('Reminder rescheduling failed: $e');
+      }
+    }
   }
 
-  // UPDATE: Change task completion status
+  // Toggle Task Completion
   Future<void> toggleTask({
     required String taskId,
     required bool isCompleted,
   }) async {
-    await _firestore.collection('tasks').doc(taskId).update({
-      'isCompleted': !isCompleted,
+    final newStatus = !isCompleted;
+
+    final taskRef = _firestore.collection('tasks').doc(taskId);
+    final taskSnapshot = await taskRef.get();
+
+    await taskRef.update({
+      'isCompleted': newStatus,
     });
+
+    if (newStatus) {
+      await _notificationService.cancelTaskReminder(taskId);
+    } else {
+      final data = taskSnapshot.data();
+      final dueDate = data?['dueDate'];
+
+      if (dueDate is Timestamp) {
+        final dateTime = dueDate.toDate();
+
+        if (dateTime.isAfter(DateTime.now())) {
+          try {
+            await _notificationService.scheduleTaskReminder(
+              taskId: taskId,
+              title: data?['title'] ?? 'Task Reminder',
+              reminderDateTime: dateTime,
+            );
+          } catch (e) {
+            debugPrint('Reminder rescheduling failed: $e');
+          }
+        }
+      }
+    }
   }
 
-  // DELETE: Remove a task
+  // Delete Task
   Future<void> deleteTask(String taskId) async {
     await _firestore.collection('tasks').doc(taskId).delete();
+
+    await _notificationService.cancelTaskReminder(taskId);
   }
 }
