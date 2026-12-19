@@ -100,7 +100,7 @@ class _LoginScreenState extends State<LoginScreen> {
       prefixIcon: Icon(icon, color: Colors.grey, size: 20),
       suffixIcon: suffix,
       filled: true,
-      fillColor: const Color(0xFFF7F8FC),
+      fillColor: backgroundColor,
       contentPadding: const EdgeInsets.symmetric(
         horizontal: 16,
         vertical: 17,
@@ -115,7 +115,10 @@ class _LoginScreenState extends State<LoginScreen> {
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(13),
-        borderSide: const BorderSide(color: primaryColor, width: 1.5),
+        borderSide: const BorderSide(
+          color: primaryColor,
+          width: 1.5,
+        ),
       ),
     );
   }
@@ -136,33 +139,37 @@ class _LoginScreenState extends State<LoginScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 15),
 
-                  // App Logo
-                  Center(
-                    child: Container(
-                      height: 78,
-                      width: 78,
-                      decoration: BoxDecoration(
-                        color: primaryColor,
-                        borderRadius: BorderRadius.circular(23),
-                        boxShadow: [
-                          BoxShadow(
-                            color: primaryColor.withValues(alpha: 0.25),
-                            blurRadius: 20,
-                            offset: const Offset(0, 8),
-                          ),
-                        ],
+                  // TaskFlow Branding
+                  Column(
+                    children: [
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(20),
+                        child: Image.asset(
+                          'assets/icon/app_icon.png',
+                          height: 75,
+                          width: 75,
+                          fit: BoxFit.cover,
+                        ),
                       ),
-                      child: const Icon(
-                        Icons.checklist_rounded,
-                        color: Colors.white,
-                        size: 43,
+
+                      const SizedBox(height: 12),
+
+                      const Text(
+                        'TaskFlow',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 28,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: -0.8,
+                          color: primaryColor,
+                        ),
                       ),
-                    ),
+                    ],
                   ),
 
-                  const SizedBox(height: 25),
+                  const SizedBox(height: 32),
 
                   const Text(
                     'Welcome Back!',
@@ -313,7 +320,9 @@ class _LoginScreenState extends State<LoginScreen> {
                       style: OutlinedButton.styleFrom(
                         backgroundColor: Colors.white,
                         foregroundColor: textColor,
-                        side: const BorderSide(color: Color(0xFFEAEBF2)),
+                        side: const BorderSide(
+                          color: Color(0xFFEAEBF2),
+                        ),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(13),
                         ),
@@ -332,7 +341,9 @@ class _LoginScreenState extends State<LoginScreen> {
                           const SizedBox(width: 12),
                           const Text(
                             'Continue with Google',
-                            style: TextStyle(fontWeight: FontWeight.w600),
+                            style: TextStyle(
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                         ],
                       ),
