@@ -5,6 +5,8 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import '../services/auth_service.dart';
 import '../services/task_service.dart';
 import 'login_screen.dart';
+import 'add_task_screen.dart';
+import 'task_details_screen.dart';
 
 const Color primaryColor = Color(0xFF5B5FEF);
 const Color backgroundColor = Color(0xFFF7F8FC);
@@ -299,139 +301,160 @@ class _DashboardScreenState extends State<DashboardScreen> {
       BuildContext context,
       QueryDocumentSnapshot<Map<String, dynamic>> document,
       ) {
-    final data = document.data();
+    final task = document.data();
+    final data = task;
 
     final title = data['title']?.toString() ?? '';
     final description = data['description']?.toString() ?? '';
     final isCompleted = data['isCompleted'] == true;
 
-    return Container(
-      margin: const EdgeInsets.only(bottom: 13),
-      padding: const EdgeInsets.all(15),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.035),
-            blurRadius: 10,
-            offset: const Offset(0, 3),
-          ),
-        ],
-      ),
-      child: Row(
-        children: [
-          Checkbox(
-            value: isCompleted,
-            activeColor: primaryColor,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(5),
+    return GestureDetector(
+      onTap: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => TaskDetailsScreen(
+              title: task['title'] ?? '',
+              description: task['description'] ?? '',
+              isCompleted: task['isCompleted'] ?? false,
+              onToggle: (newStatus) async {
+                await _taskService.toggleTask(
+                  taskId: document.id,
+                  isCompleted: !newStatus,
+                );
+              },
             ),
-            onChanged: (_) {
-              _toggleTask(context, document.id, isCompleted);
-            },
           ),
-          const SizedBox(width: 5),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.bold,
-                    decoration: isCompleted
-                        ? TextDecoration.lineThrough
-                        : null,
-                    color: isCompleted
-                        ? Colors.grey
-                        : const Color(0xFF25253A),
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  description.isEmpty
-                      ? 'No description'
-                      : description,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 12,
-                    color: Colors.grey,
-                  ),
-                ),
-                const SizedBox(height: 9),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: isCompleted
-                        ? Colors.green.withValues(alpha: 0.1)
-                        : primaryColor.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Text(
-                    isCompleted ? 'Completed' : 'Pending',
+        );
+      },
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 13),
+        padding: const EdgeInsets.all(15),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(18),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.035),
+              blurRadius: 10,
+              offset: const Offset(0, 3),
+            ),
+          ],
+        ),
+        child: Row(
+          children: [
+            Checkbox(
+              value: isCompleted,
+              activeColor: primaryColor,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(5),
+              ),
+              onChanged: (_) {
+                _toggleTask(context, document.id, isCompleted);
+              },
+            ),
+            const SizedBox(width: 5),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
                     style: TextStyle(
-                      color: isCompleted
-                          ? Colors.green
-                          : primaryColor,
-                      fontSize: 10,
+                      fontSize: 15,
                       fontWeight: FontWeight.bold,
+                      decoration: isCompleted
+                          ? TextDecoration.lineThrough
+                          : null,
+                      color: isCompleted
+                          ? Colors.grey
+                          : const Color(0xFF25253A),
                     ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    description.isEmpty
+                        ? 'No description'
+                        : description,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: Colors.grey,
+                    ),
+                  ),
+                  const SizedBox(height: 9),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: isCompleted
+                          ? Colors.green.withValues(alpha: 0.1)
+                          : primaryColor.withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Text(
+                      isCompleted ? 'Completed' : 'Pending',
+                      style: TextStyle(
+                        color: isCompleted
+                            ? Colors.green
+                            : primaryColor,
+                        fontSize: 10,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            PopupMenuButton<String>(
+              icon: const Icon(
+                Icons.more_vert,
+                color: Colors.grey,
+              ),
+              onSelected: (value) {
+                if (value == 'edit') {
+                  _showTaskDialog(
+                    context,
+                    taskId: document.id,
+                    title: title,
+                    description: description,
+                  );
+                } else if (value == 'delete') {
+                  _deleteTask(context, document.id);
+                }
+              },
+              itemBuilder: (context) => const [
+                PopupMenuItem(
+                  value: 'edit',
+                  child: Row(
+                    children: [
+                      Icon(Icons.edit, size: 18),
+                      SizedBox(width: 10),
+                      Text('Edit'),
+                    ],
+                  ),
+                ),
+                PopupMenuItem(
+                  value: 'delete',
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.delete_outline,
+                        color: Colors.red,
+                        size: 18,
+                      ),
+                      SizedBox(width: 10),
+                      Text('Delete'),
+                    ],
                   ),
                 ),
               ],
             ),
-          ),
-          PopupMenuButton<String>(
-            icon: const Icon(
-              Icons.more_vert,
-              color: Colors.grey,
-            ),
-            onSelected: (value) {
-              if (value == 'edit') {
-                _showTaskDialog(
-                  context,
-                  taskId: document.id,
-                  title: title,
-                  description: description,
-                );
-              } else if (value == 'delete') {
-                _deleteTask(context, document.id);
-              }
-            },
-            itemBuilder: (context) => const [
-              PopupMenuItem(
-                value: 'edit',
-                child: Row(
-                  children: [
-                    Icon(Icons.edit, size: 18),
-                    SizedBox(width: 10),
-                    Text('Edit'),
-                  ],
-                ),
-              ),
-              PopupMenuItem(
-                value: 'delete',
-                child: Row(
-                  children: [
-                    Icon(
-                      Icons.delete_outline,
-                      color: Colors.red,
-                      size: 18,
-                    ),
-                    SizedBox(width: 10),
-                    Text('Delete'),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -651,7 +674,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
         },
       ),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => _showTaskDialog(context),
+        onPressed: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => const AddTaskScreen(),
+            ),
+          );
+        },
         backgroundColor: primaryColor,
         icon: const Icon(Icons.add, color: Colors.white),
         label: const Text(
