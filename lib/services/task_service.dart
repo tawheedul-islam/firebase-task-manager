@@ -26,11 +26,13 @@ class TaskService {
     required String title,
     required String description,
     DateTime? dueDate,
+    String priority = 'Medium',
   }) async {
     final docRef = await _firestore.collection('tasks').add({
       'title': title,
       'description': description,
       'isCompleted': false,
+      'priority': priority,
       'userId': _userId,
       'createdAt': FieldValue.serverTimestamp(),
       'dueDate': dueDate != null
@@ -65,14 +67,24 @@ class TaskService {
     required String title,
     required String description,
     DateTime? dueDate,
+    String? priority,
   }) async {
-    await _firestore.collection('tasks').doc(taskId).update({
+    final updateData = <String, dynamic>{
       'title': title,
       'description': description,
       'dueDate': dueDate != null
           ? Timestamp.fromDate(dueDate)
           : null,
-    });
+    };
+
+    if (priority != null) {
+      updateData['priority'] = priority;
+    }
+
+    await _firestore
+        .collection('tasks')
+        .doc(taskId)
+        .update(updateData);
 
     await _notificationService.cancelTaskReminder(taskId);
 

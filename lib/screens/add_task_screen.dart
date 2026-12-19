@@ -17,10 +17,22 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
   final TaskService _taskService = TaskService();
 
   bool _isLoading = false;
-
   DateTime? _selectedDueDateTime;
 
+  String _selectedPriority = 'Medium';
+
   static const Color primaryColor = Color(0xFF5B5FEF);
+
+  Color _priorityColor(String priority) {
+    switch (priority) {
+      case 'High':
+        return Colors.red;
+      case 'Low':
+        return Colors.green;
+      default:
+        return Colors.orange;
+    }
+  }
 
   Future<void> _pickDueDate() async {
     final now = DateTime.now();
@@ -48,9 +60,9 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
       context: context,
       initialTime: _selectedDueDateTime != null
           ? TimeOfDay.fromDateTime(_selectedDueDateTime!)
-          : TimeOfDay.fromDateTime(now.add(
-        const Duration(hours: 1),
-      )),
+          : TimeOfDay.fromDateTime(
+        now.add(const Duration(hours: 1)),
+      ),
       builder: (context, child) {
         return Theme(
           data: Theme.of(context).copyWith(
@@ -97,6 +109,7 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
         title: _titleController.text.trim(),
         description: _descriptionController.text.trim(),
         dueDate: _selectedDueDateTime,
+        priority: _selectedPriority,
       );
 
       if (!mounted) return;
@@ -266,6 +279,70 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
                         color: primaryColor,
                         width: 1.5,
                       ),
+                    ),
+                  ),
+                ),
+
+                const SizedBox(height: 25),
+
+                const Text(
+                  'Task Priority',
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+
+                const SizedBox(height: 10),
+
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 5,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(
+                      color: Colors.grey.shade200,
+                    ),
+                  ),
+                  child: DropdownButtonHideUnderline(
+                    child: DropdownButton<String>(
+                      value: _selectedPriority,
+                      isExpanded: true,
+                      icon: const Icon(
+                        Icons.keyboard_arrow_down,
+                        color: primaryColor,
+                      ),
+                      items: ['High', 'Medium', 'Low'].map((priority) {
+                        return DropdownMenuItem<String>(
+                          value: priority,
+                          child: Row(
+                            children: [
+                              Icon(
+                                Icons.flag_rounded,
+                                color: _priorityColor(priority),
+                                size: 20,
+                              ),
+                              const SizedBox(width: 12),
+                              Text(
+                                priority,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                      }).toList(),
+                      onChanged: (value) {
+                        if (value != null) {
+                          setState(() {
+                            _selectedPriority = value;
+                          });
+                        }
+                      },
                     ),
                   ),
                 ),
